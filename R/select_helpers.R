@@ -110,14 +110,15 @@ all_of <- function(x, vars = peek_vars()) {
       stop("The columns ", paste(x[which_x_], collapse = ", "), " do not exist.")
     }
   } else {
-    which(vars %in% x)
+    any_of(x, vars)
   }
 }
 
 #' @name select_helpers
 #' @export
 any_of <- function(x, vars = peek_vars()) {
-  which(vars %in% x)
+  pos <- match(x, vars)
+  sort(unique(pos[!is.na(pos)]))
 }
 
 #' @name select_helpers

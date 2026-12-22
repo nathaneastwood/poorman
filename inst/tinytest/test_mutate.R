@@ -740,3 +740,24 @@ expect_error(
   fixed = TRUE,
   info = "The NULL error of mutate() comes before the error for incompatible types"
 )
+
+dup_df <- data.frame(a = 1, b = 2, a = 3, check.names = FALSE)
+expect_error(
+  mutate(dup_df, c = 4),
+  "Can't transform a data frame with duplicate names.",
+  fixed = TRUE,
+  info = "mutate() errors on data frames with duplicate column names"
+)
+expect_error(
+  mutate(dup_df),
+  "Can't transform a data frame with duplicate names.",
+  fixed = TRUE,
+  info = "empty mutate() errors on data frames with duplicate column names"
+)
+expect_error(
+  transmute(dup_df, c = 4),
+  "Can't transform a data frame with duplicate names.",
+  fixed = TRUE,
+  info = "transmute() errors on data frames with duplicate column names"
+)
+rm(dup_df)

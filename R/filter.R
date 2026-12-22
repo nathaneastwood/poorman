@@ -33,6 +33,7 @@ filter <- function(.data, ..., .preserve = FALSE) {
 
 #' @export
 filter.data.frame <- function(.data, ..., .preserve = FALSE) {
+  check_transform_names(.data)
   conditions <- dotdotdot(...)
   if (length(conditions) == 0L) return(.data)
   check_filter(conditions, parent.frame())

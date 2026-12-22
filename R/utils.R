@@ -166,3 +166,35 @@ new_data_frame <- function(x, n) {
   if (is.null(names(x))) names(x) <- character(length(x))
   structure(x, class = "data.frame", row.names = .set_row_names(n))
 }
+
+#' Check that names are unique
+#'
+#' @param names `character()`. The names to check, or `NULL`.
+#' @return `NULL`, invisibly, or gives an error.
+#' @noRd
+check_unique_names <- function(names) {
+  dups <- unique(names[duplicated(names)])
+  if (length(dups) == 0L) return(invisible())
+  locations <- vapply(dups, function(dup) {
+    at <- which(names %in% dup)
+    last <- length(at)
+    if (last == 2L) paste(at, collapse = " and ") else paste0(paste(at[-last], collapse = ", "), ", and ", at[last])
+  }, NA_character_)
+  stop(
+    "Names must be unique.\nx These names are duplicated:\n",
+    paste0("  * \"", dups, "\" at locations ", locations, ".", collapse = "\n"),
+    call. = FALSE
+  )
+}
+
+#' Check that a data frame has no duplicate column names before transforming it
+#'
+#' @param .data A `data.frame`.
+#' @return `NULL`, invisibly, or gives an error.
+#' @noRd
+check_transform_names <- function(.data) {
+  if (anyDuplicated(names(.data)) > 0L) {
+    stop("Can't transform a data frame with duplicate names.", call. = FALSE)
+  }
+  invisible()
+}

@@ -354,4 +354,16 @@ expect_equal(
   nrow(slice_max(df, x, prop = -1.5, with_ties = FALSE)), 0L,
   info = "slice_max() with with_ties = FALSE and prop = -1.5 selects no rows"
 )
+expect_error(
+  slice(data.frame(a = 1, b = 2, a = 3, check.names = FALSE), 1),
+  "Can't transform a data frame with duplicate names.",
+  fixed = TRUE,
+  info = "slice() errors on data frames with duplicate column names"
+)
+expect_error(
+  slice(data.frame(a = 1, b = 2, a = 3, check.names = FALSE)),
+  "Can't transform a data frame with duplicate names.",
+  fixed = TRUE,
+  info = "empty slice() errors on data frames with duplicate column names"
+)
 rm(df, gf, d, n)

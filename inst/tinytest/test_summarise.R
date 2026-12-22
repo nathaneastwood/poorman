@@ -665,4 +665,10 @@ expect_equal(
   data.frame(m = 1),
   info = "summarise() of ungrouped data with an across() which selects no columns gives one row"
 )
+expect_error(
+  summarise(data.frame(a = 1, b = 2, a = 3, check.names = FALSE), c = mean(b)),
+  "Can't transform a data frame with duplicate names.",
+  fixed = TRUE,
+  info = "summarise() errors on data frames with duplicate column names"
+)
 rm(gdf)

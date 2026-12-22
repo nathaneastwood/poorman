@@ -277,26 +277,6 @@ across_names <- function(cols, funs, .names) {
   if (length(nms) == 0L) NULL else nms
 }
 
-#' Check that the names of the results of an `across()` call are unique
-#'
-#' @param names `character()`. The names of the results, or `NULL`.
-#' @return `NULL`, invisibly, or gives an error.
-#' @noRd
-check_unique_names <- function(names) {
-  dups <- unique(names[duplicated(names)])
-  if (length(dups) == 0L) return(invisible())
-  locations <- vapply(dups, function(dup) {
-    at <- which(names == dup)
-    last <- length(at)
-    if (last == 2L) paste(at, collapse = " and ") else paste0(paste(at[-last], collapse = ", "), ", and ", at[last])
-  }, NA_character_)
-  stop(
-    "Names must be unique.\nx These names are duplicated:\n",
-    paste0("  * \"", dups, "\" at locations ", locations, ".", collapse = "\n"),
-    call. = FALSE
-  )
-}
-
 #' Fill in a `.names` template of `across()`
 #'
 #' @param .names As in `across()`.
