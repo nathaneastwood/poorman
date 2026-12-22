@@ -412,3 +412,10 @@ expect_identical(
   df[c(1, 3, 2), , drop = FALSE] %>% structure(row.names = 1:3),
   info = "arrange() supports desc() on Date columns"
 )
+
+expect_error(
+  arrange(data.frame(a = 1, b = 2, a = 3, check.names = FALSE), b),
+  "Can't transform a data frame with duplicate names.",
+  fixed = TRUE,
+  info = "arrange() errors on data frames with duplicate column names"
+)

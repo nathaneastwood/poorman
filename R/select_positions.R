@@ -33,11 +33,11 @@
 select_positions <- function(.data, ..., .group_pos = FALSE, .env = parent.frame(2L), .values = NULL) {
   cols <- dotdotdot(..., .env = .env)
   cols <- cols[!vapply(cols, is.null, FALSE)]
-  if (length(cols) == 0L) return(integer(0))
+  if (length(cols) == 0L) return(integer(0L))
   select_env$setup(.data = .data, calling_frame = .env, values = .values)
   on.exit(select_env$clean(), add = TRUE)
   data_names <- select_env$get_colnames()
-  pos <- select_signed(unlist(lapply(cols, eval_expr)), cols[[1L]])
+  pos <- select_signed(eval_named_exprs(cols), cols[[1L]])
   col_len <- select_env$get_ncol()
   if (any(pos > col_len)) {
     oor <- pos[which(pos > col_len)]
@@ -48,26 +48,17 @@ select_positions <- function(.data, ..., .group_pos = FALSE, .env = parent.frame
     )
   }
   if (isTRUE(.group_pos)) pos <- select_add_groups(pos, .data, cols)
-  if (length(data_names[pos]) != 0L) {
-    nm_pos <- names(pos)
-    if (any(nm_pos == "")) {
-      names(pos)[which(nm_pos == "")] <- data_names[pos[which(nm_pos == "")]]
-    }
-    if (is.null(nm_pos)) {
-      names(pos) <- data_names[abs(pos)]
-    }
+  pos <- pos[pos != 0L]
+  if (length(pos) == 0L) return(integer(0L))
+  if (pos[1L] < 0L) pos <- setdiff(seq_along(data_names), -pos)
+  nm_pos <- names(pos)
+  if (is.null(nm_pos)) {
+    names(pos) <- data_names[pos]
+  } else if (any(nm_pos == "")) {
+    empty <- which(nm_pos == "")
+    names(pos)[empty] <- data_names[pos[empty]]
   }
-  uniques <- pos[!duplicated(pos)]
-  res_nms <- data_names[uniques]
-  res <- match(res_nms, data_names)
-  if (length(res) != 0L) {
-    res <- if (length(setdiff(names(uniques), data_names)) > 0L) {
-      if (all(uniques > 0L)) structure(res, names = names(uniques)) else structure(res, names = res_nms)
-    } else {
-      structure(res, names = res_nms)
-    }
-  }
-  res
+  pos[!duplicated(pos)]
 }
 
 #' Keep either the selected or the deselected positions
@@ -135,8 +126,8 @@ select_symbol <- function(expr) {
       sprintf("  data %%>%% select(where(%s))", expr_name)
     )
   }
-  res <- try(select_char(as.character(expr)), silent = TRUE)
-  if (inherits(res, "try-error")) {
+  res <- which(select_env$get_colnames() == expr_name)
+  if (length(res) == 0L) {
     res <- tryCatch(
       unlist(lapply(eval(expr, envir = select_env$calling_frame), eval_expr)),
       error = function(e) stop("Column ", expr, " does not exist.")
@@ -225,8 +216,31 @@ is_unary <- function(expr, op) {
 
 select_c <- function(expr) {
   lst_expr <- as.list(expr)
-  lst_expr[[1]] <- NULL
-  unlist(lapply(lst_expr, eval_expr))
+  lst_expr[[1L]] <- NULL
+  eval_named_exprs(lst_expr)
+}
+
+#' Evaluate named selection expressions, rejecting renamed duplicate bare symbols
+#'
+#' @param exprs A `list` of unevaluated selection expressions.
+#' @return `integer()`. The selected column positions.
+#' @noRd
+eval_named_exprs <- function(exprs) {
+  nms <- names(exprs)
+  data_names <- select_env$get_colnames()
+  res <- lapply(seq_along(exprs), function(i) {
+    expr <- exprs[[i]]
+    pos <- eval_expr(expr)
+    inner <- expr
+    while (is_unary(inner, "(")) inner <- inner[[2L]]
+    if (!is.null(nms) && nzchar(nms[[i]]) && is.symbol(inner) && length(pos) > 1L &&
+        as.character(inner) %in% data_names) {
+      stop(sprintf("Can't rename duplicate variables to `%s`.", nms[[i]]), call. = FALSE)
+    }
+    pos
+  })
+  names(res) <- nms
+  unlist(res)
 }
 
 select_bracket <- function(expr) {

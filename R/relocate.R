@@ -50,20 +50,23 @@ relocate <- function(.data, ..., .before = NULL, .after = NULL) {
 relocate.data.frame <- function(.data, ..., .before = NULL, .after = NULL) {
   data_names <- colnames(.data)
   col_pos <- select_positions(.data, ...)
+  check_unique_names(names(col_pos))
 
-  if (!missing(.before)) .before <- colnames(.data)[eval_select_pos(.data, substitute(.before))]
-  if (!missing(.after)) .after <- colnames(.data)[eval_select_pos(.data, substitute(.after))]
+  before_pos <- if (!missing(.before)) eval_select_pos(.data, substitute(.before)) else integer(0L)
+  after_pos <- if (!missing(.after)) eval_select_pos(.data, substitute(.after)) else integer(0L)
+  check_unique_names(names(before_pos))
+  check_unique_names(names(after_pos))
 
-  has_before <- !is.null(.before)
-  has_after <- !is.null(.after)
+  has_before <- length(before_pos) > 0L
+  has_after <- length(after_pos) > 0L
 
   if (has_before && has_after) {
     stop("You must supply only one of `.before` and `.after`")
   } else if (has_before) {
-    where <- min(match(.before, data_names))
+    where <- min(before_pos)
     col_pos <- c(setdiff(col_pos, where), where)
   } else if (has_after) {
-    where <- max(match(.after, data_names))
+    where <- max(after_pos)
     col_pos <- c(where, setdiff(col_pos, where))
   } else {
     where <- 1L
@@ -75,6 +78,7 @@ relocate.data.frame <- function(.data, ..., .before = NULL, .after = NULL) {
   col_pos <- col_pos[col_pos <= length(data_names)]
 
   res <- .data[col_pos]
+  if (length(names(res)) != 0L) colnames(res) <- data_names[col_pos]
   if (has_groups(.data)) res <- groups_set(res, group_vars(.data))
   res
 }

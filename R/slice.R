@@ -64,6 +64,7 @@ slice <- function(.data, ...) {
 
 #' @export
 slice.data.frame <- function(.data, ...) {
+  check_transform_names(.data)
   dots <- dotdotdot(...)
   if (length(dots) == 0L) return(.data)
   # As in `filter()`, the indices are evaluated as one call, so each group is given all of them before the next group
@@ -164,6 +165,7 @@ slice_sample.data.frame <- function(.data, ..., n, prop, weight_by = NULL, repla
 #' @return `.data` with the selected rows.
 #' @noRd
 slice_rows <- function(.data, positions, dots = NULL, env = NULL) {
+  check_transform_names(.data)
   if (.row_names_info(.data, 2L) == 0L) return(.data)
   if (is.null(dots)) {
     layout <- group_layout(.data)

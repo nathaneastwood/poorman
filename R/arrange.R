@@ -44,6 +44,7 @@ arrange.data.frame <- function(.data, ..., .by_group = FALSE) {
 arrange_rows <- function(.data, dots, env = parent.frame()) {
 
   if (length(dots) == 0L) return(seq_len(nrow(.data)))
+  check_transform_names(.data)
 
   # A top level desc() sets the direction rather than being evaluated. A top level unary minus is treated in
   # the same way so that it can be used with non-numeric columns (#99).

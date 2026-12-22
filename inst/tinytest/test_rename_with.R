@@ -52,3 +52,24 @@ expect_equal(
   list(c("ID", "g", "V"), "ID"),
   info = "rename_with() renames a grouping variable kept by a negative selection"
 )
+
+dup_df <- data.frame(a = 1, b = 2, a = 3, check.names = FALSE)
+expect_error(
+  rename_with(dup_df, toupper, b),
+  "Names must be unique.\nx These names are duplicated:\n  * \"a\" at locations 1 and 3.",
+  fixed = TRUE,
+  info = "rename_with() errors when duplicate names remain"
+)
+expect_error(
+  rename_with(dup_df, function(x) c("c", "d"), a),
+  "Names must be unique.\nx These names are duplicated:\n  * \"a\" at locations 1 and 2.",
+  fixed = TRUE,
+  info = "rename_with() rejects duplicate selected names before calling .fn"
+)
+expect_error(
+  rename_with(dup_df, function(x) c("c", "b", "d")),
+  "Names must be unique.\nx These names are duplicated:\n  * \"a\" at locations 1 and 3.",
+  fixed = TRUE,
+  info = "rename_with() rejects duplicate names in everything() before calling .fn"
+)
+rm(dup_df)

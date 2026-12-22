@@ -78,6 +78,7 @@
 #' @export
 select <- function(.data, ...) {
   col_pos <- select_positions(.data, ..., .group_pos = TRUE)
+  check_unique_names(names(col_pos))
   res <- .data[, col_pos, drop = FALSE]
   if (length(names(res)) != 0) colnames(res) <- names(col_pos)
   if (has_groups(.data)) res <- groups_set(res, group_vars(.data))

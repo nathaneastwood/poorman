@@ -31,17 +31,23 @@ rename <- function(.data, ...) {
 rename.data.frame <- function(.data, ...) {
   new_names <- names(dotdotdot(...))
   if (length(new_names) == 0L) {
+    check_unique_names(colnames(.data))
     warning("You didn't give any new names")
     return(.data)
   }
   col_pos <- select_positions(.data, ...)
   old_names <- colnames(.data)[col_pos]
-  new_names_zero <- nchar(new_names) == 0L
-  if (any(new_names_zero)) {
-    warning("You didn't provide new names for: ", paste0("`", old_names[new_names_zero], collapse = ", "), "`")
-    new_names[new_names_zero] <- old_names[new_names_zero]
+  if (length(new_names) == length(col_pos)) {
+    new_names_zero <- nchar(new_names) == 0L
+    if (any(new_names_zero)) {
+      warning("You didn't provide new names for: ", paste0("`", old_names[new_names_zero], collapse = ", "), "`")
+      new_names[new_names_zero] <- old_names[new_names_zero]
+    }
+  } else {
+    new_names <- names(col_pos)
   }
   colnames(.data)[col_pos] <- new_names
+  check_unique_names(colnames(.data))
   .data
 }
 
@@ -65,12 +71,11 @@ rename_with.data.frame <- function(.data, .fn, .cols = everything(), ...) {
   grouped <- is.grouped_df(.data)
   if (grouped) grp_pos <- which(colnames(.data) %in% group_vars(.data))
   col_pos <- eval_select_pos(.data = .data, .cols = substitute(.cols))
+  check_unique_names(names(col_pos))
   cols <- colnames(.data)[col_pos]
   new_cols <- .fn(cols, ...)
-  if (any(duplicated(new_cols))) {
-    stop("New names must be unique however `", deparse(substitute(.fn)), "` returns duplicate column names")
-  }
   colnames(.data)[col_pos] <- new_cols
+  check_unique_names(colnames(.data))
   if (grouped) .data <- groups_set(.data, colnames(.data)[grp_pos])
   .data
 }

@@ -400,4 +400,10 @@ expect_equal(
   list(integer(), 1L, integer(), integer(), integer(), integer()),
   info = "grouped filter() with .drop = FALSE gives the rows of the groups in the result"
 )
+expect_error(
+  filter(data.frame(a = 1, b = 2, a = 3, check.names = FALSE), b == 2),
+  "Can't transform a data frame with duplicate names.",
+  fixed = TRUE,
+  info = "filter() errors on data frames with duplicate column names"
+)
 rm(df, gf, fd, res, seen, warnings, filter_error, filter_above)

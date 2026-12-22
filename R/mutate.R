@@ -138,6 +138,7 @@ mutate.data.frame <- function(
 #' @return A `data.frame`.
 #' @noRd
 mutate_cols <- function(.data, dots, env, keep = "all", before = NULL, after = NULL) {
+  check_transform_names(.data)
   res <- mutate_df(.data = .data, dots = dots, env = env)
   data <- res$data
   new_cols <- res$new_cols

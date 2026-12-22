@@ -148,3 +148,120 @@ expect_equal(
   "tot",
   info = "select() renames with :="
 )
+
+# Duplicate column names
+dup_df <- data.frame(a = 1, b = 2, a = 3, check.names = FALSE)
+expect_error(
+  select(dup_df, a),
+  "Names must be unique.\nx These names are duplicated:\n  * \"a\" at locations 1 and 2.",
+  fixed = TRUE,
+  info = "select() errors when a symbol selects columns with duplicate names"
+)
+expect_error(
+  select(dup_df, everything()),
+  "Names must be unique.\nx These names are duplicated:\n  * \"a\" at locations 1 and 3.",
+  fixed = TRUE,
+  info = "select() errors when everything() selects columns with duplicate names"
+)
+expect_error(
+  select(dup_df, -b),
+  "Names must be unique.\nx These names are duplicated:\n  * \"a\" at locations 1 and 2.",
+  fixed = TRUE,
+  info = "select() errors when negative selection leaves duplicate names"
+)
+expect_error(
+  select(dup_df, starts_with("a")),
+  "Names must be unique.\nx These names are duplicated:\n  * \"a\" at locations 1 and 2.",
+  fixed = TRUE,
+  info = "select() errors when a helper selects columns with duplicate names"
+)
+expect_error(
+  select(dup_df, 1, 3),
+  "Names must be unique.\nx These names are duplicated:\n  * \"a\" at locations 1 and 2.",
+  fixed = TRUE,
+  info = "select() errors when positional selection produces duplicate names"
+)
+expect_equal(
+  select(dup_df, -a),
+  data.frame(b = 2),
+  info = "select() drops all columns matching a negated duplicate name"
+)
+expect_equal(
+  select(dup_df, b),
+  data.frame(b = 2),
+  info = "select() succeeds when selecting a unique column from data with duplicate names"
+)
+expect_equal(
+  select(dup_df, 1),
+  data.frame(a = 1),
+  info = "select() succeeds when selecting a single position from data with duplicate names"
+)
+expect_equal(
+  select(dup_df, "a"),
+  data.frame(a = 1),
+  info = "select() succeeds when selecting by character name on data with duplicate names"
+)
+expect_error(
+  select(data.frame(a = 1, b = 2), x = a, x = b),
+  "Names must be unique.\nx These names are duplicated:\n  * \"x\" at locations 1 and 2.",
+  fixed = TRUE,
+  info = "select() errors when renaming produces duplicate names"
+)
+expect_equal(
+  select(data.frame(a = 1, b = 2), a = b),
+  data.frame(a = 2),
+  info = "select() allows renaming to an existing unselected column name"
+)
+expect_error(
+  select(dup_df, x = a),
+  "Can't rename duplicate variables to `x`.",
+  fixed = TRUE,
+  info = "select() errors when a renamed bare symbol matches duplicate names"
+)
+expect_error(
+  select(dup_df, a = a),
+  "Can't rename duplicate variables to `a`.",
+  fixed = TRUE,
+  info = "select() errors when renaming a duplicate symbol to itself"
+)
+expect_error(
+  select(dup_df, x = a, y = b),
+  "Can't rename duplicate variables to `x`.",
+  fixed = TRUE,
+  info = "select() errors when a renamed duplicate symbol appears alongside other selections"
+)
+expect_error(
+  select(dup_df, x = a, y = a),
+  "Can't rename duplicate variables to `x`.",
+  fixed = TRUE,
+  info = "select() errors when renaming a duplicate symbol multiple times"
+)
+expect_error(
+  select(dup_df, c(x = a)),
+  "Can't rename duplicate variables to `x`.",
+  fixed = TRUE,
+  info = "select() errors when a renamed duplicate symbol is inside c()"
+)
+expect_equal(
+  select(dup_df, all_of("a")),
+  data.frame(a = 1),
+  info = "select() with all_of() selects the first matching column on duplicate names"
+)
+expect_equal(
+  select(dup_df, any_of("a")),
+  data.frame(a = 1),
+  info = "select() with any_of() selects the first matching column on duplicate names"
+)
+expect_equal(
+  select(dup_df, any_of(c("a", "b"))),
+  data.frame(a = 1, b = 2),
+  info = "select() with any_of() selects multiple columns on data with duplicate names"
+)
+dup_na_df <- structure(list(1, 2, 3), names = c(NA, "b", NA), class = "data.frame", row.names = 1L)
+expect_error(
+  select(dup_na_df, everything()),
+  "Names must be unique.\nx These names are duplicated:\n  * \"NA\" at locations 1 and 3.",
+  fixed = TRUE,
+  info = "select() reports locations for duplicated NA column names"
+)
+rm(dup_df, dup_na_df)
